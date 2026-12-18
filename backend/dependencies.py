@@ -200,6 +200,15 @@ def require_napne(auth_data: AuthData = Depends(get_current_usuario)) -> AuthDat
  return auth_data
 
 
+def require_professor_or_napne(auth_data: AuthData = Depends(get_current_usuario)) -> AuthData:
+ if auth_data.usuario.tipo_perfil not in ("professor", "psicopedagogo", "servidor", "admin"):
+  raise HTTPException(
+   status_code=status.HTTP_403_FORBIDDEN,
+   detail="Acesso restrito a professores e equipe NAPNE.",
+  )
+ return auth_data
+
+
 def require_psicopedagogo_or_admin(auth_data: AuthData = Depends(get_current_usuario)) -> AuthData:
  if auth_data.usuario.tipo_perfil not in ("psicopedagogo", "admin"):
   raise HTTPException(

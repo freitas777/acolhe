@@ -178,7 +178,7 @@ if (navPainel) navPainel.style.display = isNapne ? '' : 'none';
 if (navNotificacoes) navNotificacoes.style.display = isNapne ? '' : 'none';
 if (navPortal) navPortal.style.display = isAluno ? '' : 'none';
 if (navDisciplinas) navDisciplinas.style.display = isAluno || perfil === 'professor' ? '' : 'none';
-if (btnAnexo) btnAnexo.hidden = !isNapne;
+if (btnAnexo) btnAnexo.hidden = !(isNapne || isProfessorChat);
 }
 
 async function loadUserData() {
@@ -571,7 +571,7 @@ async function handleAnexoUpload(file) {
     return;
   }
 
-  var resp = await ChatService.uploadAnexo(file);
+  var resp = await ChatService.uploadAnexo(file, ChatStore.state.activeDisciplinaId);
   if (!resp || !resp.id) {
     ChatUI.showToast('Erro ao anexar o arquivo. Tente novamente.', 'error');
     return;

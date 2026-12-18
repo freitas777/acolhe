@@ -297,7 +297,11 @@ class AIService:
         thread.start()
 
         while True:
-            item = await queue.get()
+            try:
+                item = await asyncio.wait_for(queue.get(), timeout=120.0)
+            except asyncio.TimeoutError:
+                logger.error("Timeout aguardando resposta da IA (conversa=%s)", conversa_id)
+                raise TimeoutError("A IA nao respondeu dentro do tempo limite.")
             if item is _STREAM_SENTINEL:
                 break
             if isinstance(item, tuple) and len(item) == 2 and item[0] is _STREAM_ERROR:

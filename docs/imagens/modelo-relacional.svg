@@ -1,0 +1,122 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="800" height="600" fill="#ffffff"/>
+  
+  <!-- Title -->
+  <text x="400" y="30" font-family="Arial" font-size="20" fill="#333333" text-anchor="middle">
+    DIAGRAMA RELACIONAL - Acolhe+ (TCC 2026)
+  </text>
+  
+  <!-- Users Table -->
+  <rect x="50" y="50" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="125" y="80" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">usuarios</text>
+  <text x="125" y="100" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, email, senha</text>
+  <text x="125" y="115" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">perfil, ativo</text>
+  
+  <!-- Disciplines Table -->
+  <rect x="250" y="50" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="325" y="80" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">disciplinas</text>
+  <text x="325" y="100" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, nome, descricao</text>
+  <text x="325" y="115" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">carga_horaria, professor_id</text>
+  
+  <!-- Students Table -->
+  <rect x="450" y="50" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="525" y="80" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">alunos</text>
+  <text x="525" y="100" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, usuario_id, perfil_id</text>
+  <text x="525" y="115" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">ativo</text>
+  
+  <!-- Materials Table -->
+  <rect x="50" y="250" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="125" y="280" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">materiais</text>
+  <text x="125" y="295" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, disciplina_id, titulo</text>
+  <text x="125" y="310" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">url_arquivo, tipo</text>
+  
+  <!-- Conversations Table -->
+  <rect x="250" y="250" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="325" y="280" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">conversas</text>
+  <text x="325" y="295" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, usuario_id, disciplina_id</text>
+  <text x="325" y="310" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">aluno_id, titulo</text>
+  
+  <!-- Messages Table -->
+  <rect x="450" y="250" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="525" y="280" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">mensagens</text>
+  <text x="525" y="295" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, conversa_id, remetente</text>
+  <text x="525" y="310" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">conteudo, timestamp</text>
+  
+  <!-- Anchors Conversation Table -->
+  <rect x="650" y="250" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="725" y="280" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">anexos_conversa</text>
+  <text x="725" y="295" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, conversa_id, usuario_id</text>
+  <text x="725" y="310" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">nome_arquivo, url_arquivo</text>
+  
+  <!-- Generated Content Table -->
+  <rect x="650" y="50" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="725" y="80" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">conteudo_gerado</text>
+  <text x="725" y="95" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, aluno_id, disciplina_id</text>
+  <text x="725" y="110" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">conteudo_texto, modelo_ia</text>
+  
+  <!-- Notifications Table -->
+  <rect x="50" y="450" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="125" y="480" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">notificacoes</text>
+  <text x="125" y="495" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, usuario_id, aluno_id</text>
+  <text x="125" y="510" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">tipo, lida</text>
+  
+  <!-- Pending Validations Table -->
+  <rect x="250" y="450" width="150" height="200" fill="#f0f0f0" stroke="#333" stroke-width="1"/>
+  <text x="325" y="480" font-family="Arial" font-size="12" fill="#333" text-anchor="middle">pendencias_validacao</text>
+  <text x="325" y="495" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">id, aluno_id, status</text>
+  
+  <!-- Relationship Arrows -->
+  <!-- usuarios -> disciplinas -->
+  <line x1="200" y1="150" x2="250" y2="150" stroke="#333" stroke-width="2"/>
+  <text x="220" y="155" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- usuarios -> conversas -->
+  <line x1="200" y1="180" x2="250" y2="180" stroke="#333" stroke-width="2"/>
+  <text x="220" y="185" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- users -> notificacoes -->
+  <line x1="200" y1="330" x2="250" y2="330" stroke="#333" stroke-width="2"/>
+  <text x="220" y="335" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- disciplinas -> materiais -->
+  <line x1="400" y1="150" x2="500" y2="150" stroke="#333" stroke-width="2"/>
+  <text x="450" y="155" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- disciplinas -> diario_alunos -->
+  <line x1="400" y1="210" x2="500" y2="210" stroke="#333" stroke-width="2"/>
+  <text x="450" y="215" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- alunos -> diario_alunos -->
+  <line x1="600" y1="150" x2="500" y2="150" stroke="#333" stroke-width="2"/>
+  <text x="550" y="155" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- alunos -> conteudo_gerado -->
+  <line x1="600" y1="180" x2="500" y2="180" stroke="#333" stroke-width="2"/>
+  <text x="550" y="185" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- conversas -> mensagens -->
+  <line x1="400" y1="210" x2="500" y2="210" stroke="#333" stroke-width="2"/>
+  <text x="450" y="215" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- conversas -> anexos_conversa -->
+  <line x1="400" y1="240" x2="500" y2="240" stroke="#333" stroke-width="2"/>
+  <text x="450" y="245" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">1:N</text>
+  
+  <!-- conversas -> alunos (N:M) -->
+  <line x1="325" y1="280" x2="325" y2="260" stroke="#333" stroke-width="2" transform="rotate(90 325 270)"/>
+  <text x="310" y="270" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">N:M</text>
+  
+  <!-- conversas -> disciplinas (N:M) -->
+  <line x1="325" y1="230" x2="325" y2="250" stroke="#333" stroke-width="2" transform="rotate(90 325 240)"/>
+  <text x="310" y="240" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">N:M</text>
+  
+  <!-- anexos_conversa -> usuarios (N:M) -->
+  <line x1="200" y1="330" x2="200" y2="350" stroke="#333" stroke-width="2" transform="rotate(90 200 340)"/>
+  <text x="190" y="355" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">N:M</text>
+  
+  <!-- conteudo_gerado -> versao propria -->
+  <line x1="775" y1="150" x2="775" y2="180" stroke="#333" stroke-width="2" transform="rotate(90 775 165)"/>
+  <text x="765" y="185" font-family="Arial" font-size="10" fill="#333" text-anchor="middle">auto-rel</text>
+  
+</svg>

@@ -1,4 +1,5 @@
 from __future__ import annotations
+import asyncio
 import logging
 import os
 import uuid
@@ -72,12 +73,15 @@ def _validate_file(filename: str, content_type: str, size: int, content: bytes) 
     # Validação de MIME type é apenas informativa, não bloqueante
     # Browsers podem enviar MIME types diferentes do detectado por magic
     if content_type and _HAS_MAGIC:
-        detected_mime = magic.from_buffer(content, mime=True)
-        if detected_mime != content_type:
-            logger.warning(
-                "MIME type mismatch: esperado=%s, detectado=%s para arquivo %s",
-                content_type, detected_mime, filename
-            )
+        try:
+            detected_mime = magic.from_buffer(content, mime=True)
+            if detected_mime != content_type:
+                logger.warning(
+                    "MIME type mismatch: esperado=%s, detectado=%s para arquivo %s",
+                    content_type, detected_mime, filename
+                )
+        except Exception:
+            logger.warning("Detecao de MIME indisponivel (libmagic) para %s", filename)
 
 
 def _get_upload_dir() -> Path:
@@ -132,7 +136,7 @@ class MaterialService:
         with open(file_path, "wb") as f:
             f.write(content)
 
-        conteudo_texto = extrair_texto(ext, content)
+        conteudo_texto = await asyncio.to_thread(extrair_texto, ext, content)
 
         try:
             material = self.repo.create({
@@ -218,7 +222,7 @@ class MaterialService:
         with open(file_path, "wb") as f:
             f.write(content)
 
-        conteudo_texto = extrair_texto(ext, content)
+        conteudo_texto = await asyncio.to_thread(extrair_texto, ext, content)
 
         try:
             material = self.repo.create({

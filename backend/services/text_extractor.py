@@ -7,6 +7,8 @@ import os
 logger = logging.getLogger(__name__)
 
 MAX_TEXTO_ARQUIVO = 5000
+MAX_OCR_PAGES = 10
+OCR_TIMEOUT_SEGUNDOS = 60
 
 _TESSERACT_OK: bool | None = None
 _OCR_LANG: str | None = None
@@ -59,7 +61,9 @@ def _ocr_imagem(data: bytes) -> str:
     from PIL import Image
 
     img = Image.open(io.BytesIO(data))
-    return pytesseract.image_to_string(img, lang=_ocr_lang() or None)
+    return pytesseract.image_to_string(
+        img, lang=_ocr_lang() or None, timeout=OCR_TIMEOUT_SEGUNDOS
+    )
 
 
 def extrair_texto(ext: str, data: bytes) -> str | None:
@@ -126,8 +130,14 @@ def _ocr_pdf(data: bytes) -> str:
             doc = fitz.open(stream=data, filetype="pdf")
             zoom = 200 / 72
             mat = fitz.Matrix(zoom, zoom)
-            for page in doc:
-                pix = page.get_pixmap(matrix=mat)
+            total = min(doc.page_count, MAX_OCR_PAGES)
+            if doc.page_count > MAX_OCR_PAGES:
+                logger.warning(
+                    "PDF com %d paginas — OCR limitado as primeiras %d",
+                    doc.page_count, MAX_OCR_PAGES,
+                )
+            for i in range(total):
+                pix = doc[i].get_pixmap(matrix=mat)
                 texto = _ocr_imagem(pix.tobytes("png"))
                 if texto and texto.strip():
                     partes.append(texto.strip())
@@ -140,7 +150,7 @@ def _ocr_pdf(data: bytes) -> str:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(data))
-    for page in reader.pages:
+    for page in reader.pages[:MAX_OCR_PAGES]:
         try:
             for img in page.images:
                 try:

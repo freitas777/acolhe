@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -35,7 +36,7 @@ from backend.schemas.chat import (
     MensagemResposta,
 )
 from backend.services.ai_service import ai_service, MENSAGEM_COTA_ESGOTADA, _is_quota_error
-from backend.services.material_service import _get_extension, _validate_file
+from backend.services.material_service import MaterialService, _get_extension, _get_upload_dir, _validate_file
 from backend.services.prompt_builder import prompt_builder
 from backend.services.text_extractor import extrair_texto
 
@@ -168,6 +169,8 @@ class ChatService:
         self,
         usuario_id: int,
         file: UploadFile,
+        disciplina_id: int | None = None,
+        tipo_perfil: str = "aluno",
     ) -> AnexoConversa:
         content = await file.read()
         size = len(content)
@@ -181,7 +184,7 @@ class ChatService:
         with open(file_path, "wb") as f:
             f.write(content)
 
-        conteudo_texto = extrair_texto(ext, content)
+        conteudo_texto = await asyncio.to_thread(extrair_texto, ext, content)
 
         try:
             anexo = self.anexo_repo.create({
@@ -202,7 +205,53 @@ class ChatService:
             "Anexo de conversa enviado: id=%s, arquivo=%s, texto=%d chars",
             anexo.id, nome_arquivo, len(conteudo_texto or ""),
         )
+
+        if disciplina_id and tipo_perfil == "professor":
+            await self._promover_anexo_a_material(anexo, disciplina_id, usuario_id, content, ext)
+
         return anexo
+
+    async def _promover_anexo_a_material(
+        self,
+        anexo: AnexoConversa,
+        disciplina_id: int,
+        usuario_id: int,
+        content: bytes,
+        ext: str,
+    ) -> None:
+        disciplina = self.disciplina_repo.get_by_id(disciplina_id)
+        if not disciplina or disciplina.usuario_id != usuario_id:
+            logger.warning(
+                "Anexo %s nao promovido a material: disciplina %s invalida para o professor %s",
+                anexo.id, disciplina_id, usuario_id,
+            )
+            return
+        try:
+            nome_arquivo = f"{uuid.uuid4().hex}.{ext}"
+            file_path = _get_upload_dir() / nome_arquivo
+            with open(file_path, "wb") as f:
+                f.write(content)
+            material = self.material_repo.create({
+                "disciplina_id": disciplina_id,
+                "usuario_id": usuario_id,
+                "nome_original": anexo.nome_original,
+                "nome_arquivo": nome_arquivo,
+                "tipo_arquivo": anexo.tipo_arquivo,
+                "tamanho": anexo.tamanho,
+                "descricao": "Arquivo anexado no chat pelo professor",
+                "conteudo_texto": anexo.conteudo_texto,
+                "categoria": "outro",
+            })
+            try:
+                MaterialService(self.db)._notificar_alunos(material, disciplina_id, usuario_id)
+            except Exception as exc:
+                logger.warning("Falha ao notificar alunos sobre anexo %s promovido a material: %s", anexo.id, exc)
+            logger.info(
+                "Anexo %s promovido a material da disciplina %s (arquivo=%s)",
+                anexo.id, disciplina_id, nome_arquivo,
+            )
+        except Exception as exc:
+            logger.warning("Falha ao promover anexo %s a material: %s", anexo.id, exc)
 
     def listar_anexos_conversa(
         self, conversa_id: str | None, usuario_id: int

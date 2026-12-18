@@ -1,0 +1,96 @@
+```mermaid
+erDiagram
+    USUARIOS }|{
+        id INT
+        email VARCHAR(150)
+        senha VARCHAR(255)
+        perfil VARCHAR(50)
+        ativo BOOLEAN
+    }
+    DISCPLINAS }|{
+        id INT
+        nome VARCHAR(100)
+        descricao TEXT
+        carga_horaria INT
+        professor_id INT
+        usuario_id INT
+    }
+    ALUNOS }|{
+        id INT
+        usuario_id INT
+        perfil_id INT
+        ativo BOOLEAN
+    }
+    DIARIO_ALUNOS }|{
+        disciplina_id INT
+        aluno_id INT
+        Presença BOOLEAN
+        data_registro DATE
+    }
+    MATERIAIS }|{
+        id INT
+        disciplina_id INT
+        titulo VARCHAR(200)
+        url_arquivo VARCHAR(500)
+        tipo VARCHAR(50)
+    }
+    CONVERSAS }|{
+        id INT
+        usuario_id INT
+        disciplina_id INT
+        aluno_id INT
+        titulo VARCHAR(200)
+    }
+    MENSAGENS }|{
+        id INT
+        conversa_id INT
+        remetente_tipo VARCHAR(20)
+        conteudo TEXT
+        timestamp DATETIME
+    }
+    ANEXOS_CONVERSA }|{
+        conversa_id INT
+        usuario_id INT
+        nome_arquivo VARCHAR(255)
+        url_arquivo VARCHAR(500)
+        tipo_arquivo VARCHAR(50)
+    }
+    CONTEUDO_GERADO }|{
+        id INT
+        aluno_id INT
+        disciplina_id INT
+        conteudo_texto TEXT
+        modelo_ia VARCHAR(50)
+        prompt_texto TEXT
+        versao_pai_id INT
+        status VARCHAR(30)
+    }
+    NOTIFICACOES }|{
+        id INT
+        usuario_id INT
+        aluno_id INT
+        tipo VARCHAR(50)
+        lida BOOLEAN
+        data_criacao DATETIME
+    }
+    PENDENCIAS_VALIDACAO }|{
+        id INT
+        aluno_id INT
+        indicado_por INT
+        validated_by INT
+        status VARCHAR(50)
+    )
+    
+    USUARIOS ||--o| CONVERSAS : "cria"
+    USUARIOS ||--o| NOTIFICACOES : "recebe"
+    DISCPLINAS ||--o| MATERIAIS : "tem"
+    DISCPLINAS ||--o| CONVERSAS : "tem"
+    DISCPLINAS ||--o| DIARIO_ALUNOS : "tem"
+    ALUNOS ||--o| DIARIO_ALUNOS : "registra"
+    ALUNOS ||--o| CONTEUDO_GERADO : "gera"
+    CONVERSAS ||--o| MENSAGENS : "contém"
+    CONVERSAS ||--o| ANEXOS_CONVERSA : "tem"
+    CONTEUDO_GERADO }|--|| CONTEUDO_GERADO : "versão anterior"
+    NOTIFICACOES ||--o| LEITURAS : "tem"
+    PENDENCIAS_VALIDACAO ||--o| ALUNOS : "gerencia"
+```

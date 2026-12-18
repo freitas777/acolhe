@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from starlette.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.dependencies import AuthData, get_current_usuario, require_napne
+from backend.dependencies import AuthData, get_current_usuario, require_napne, require_professor_or_napne
 from backend.schemas.chat import (
     ChatRequisicao,
     ChatResposta,
@@ -34,12 +34,15 @@ def _service(db: Session = Depends(get_db)) -> ChatService:
 )
 async def enviar_anexo(
     file: UploadFile = File(...),
-    auth_data: AuthData = Depends(require_napne),
+    disciplina_id: Optional[int] = Form(None),
+    auth_data: AuthData = Depends(require_professor_or_napne),
     service: ChatService = Depends(_service),
 ):
     anexo = await service.enviar_anexo_conversa(
         usuario_id=auth_data.usuario.id,
         file=file,
+        disciplina_id=disciplina_id,
+        tipo_perfil=auth_data.usuario.tipo_perfil,
     )
     return AnexoConversaResponse.model_validate(anexo)
 
@@ -50,7 +53,7 @@ async def enviar_anexo(
 )
 async def listar_anexos(
     conversa_id: Optional[str] = None,
-    auth_data: AuthData = Depends(require_napne),
+    auth_data: AuthData = Depends(require_professor_or_napne),
     service: ChatService = Depends(_service),
 ):
     return service.listar_anexos_conversa(conversa_id, auth_data.usuario.id)
@@ -62,7 +65,7 @@ async def listar_anexos(
 )
 async def remover_anexo(
     anexo_id: int,
-    auth_data: AuthData = Depends(require_napne),
+    auth_data: AuthData = Depends(require_professor_or_napne),
     service: ChatService = Depends(_service),
 ):
     service.remover_anexo_conversa(anexo_id, auth_data.usuario.id)

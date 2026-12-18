@@ -1,0 +1,25 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║                       DIAGRAMA RELACIONAL                          ║
+║                        Acolhe+ - TCC 2026                           ║
+╠═══════════════════════════════════════════════════════════════════╣
+║                                                                     ║
+║  TABELAS PRINCIPARES:                                               ║
+║  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐   ║
+║  │  usuarios       │  │  disciplinas    │  │  alunos       │   ║
+║  │-----------------│  │-----------------│  │-----------------│   ║
+║  │ id, email,      │  │ id, nome,       │  │ id, usuario_id  │   ║
+║  │  senha, perfil  │  │  descricao,     │  │  perfil_id      │   ║
+║  │  ativo          │  │  carga_horaria  │  │  ativo          │   ║
+║  └─────────────────┘  │  materiais,       │  └─────────────────┘   ║
+║                        │  professor_id     │                   ║
+║                        └───────────────────┘                   ║
+║                                                                     ║
+║  RELACIONAMENTOS:                                                   ║
+║  • usuarios 1:N disciplinas (professor)                            ║
+║  • usuarios 1:N conversas                                           ║
+║  • alunos 1:N diario_alunos                                         ║
+║  • disciplinas 1:N materiais                                        ║
+║  • conversas N:M alunos, N:M disciplinas                           ║
+║  • anexos_conversa N:M usuarios                                     ║
+║                                                                     ║
+╚═══════════════════════════════════════════════════════════════════╝

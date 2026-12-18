@@ -303,12 +303,14 @@ throw error;
   },
 
   /**
-   * Envia um arquivo de anexo para a conversa
+   * Envia um arquivo de anexo para a conversa.
+   * Para professores, o anexo tambem e registrado como material da disciplina.
    */
-  async uploadAnexo(file) {
+  async uploadAnexo(file, disciplinaId) {
     try {
       var formData = new FormData();
       formData.append('file', file);
+      if (disciplinaId) formData.append('disciplina_id', disciplinaId);
       const response = await acolheFetch(`${this.API_BASE_URL}/api/chat/anexos`, {
         method: 'POST',
         body: formData
